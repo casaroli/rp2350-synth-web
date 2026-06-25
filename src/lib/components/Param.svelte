@@ -10,18 +10,21 @@
     id: ParamId;
     variant?: 'knob' | 'slider';
     size?: number;
+    /** override the spec's default label (e.g. "Osc 1" instead of "Level") */
+    label?: string;
   }
-  let { id, variant = 'knob', size = 54 }: Props = $props();
+  let { id, variant = 'knob', size = 54, label }: Props = $props();
 
   let spec = $derived(SPEC_BY_ID[id]);
   let value = $derived(synth.params[id] ?? 0);
   let readout = $derived(spec.format(value));
+  let lbl = $derived(label ?? spec.label);
 </script>
 
 {#if spec.kind === 'bool'}
   <RockerSwitch
     on={value >= 64}
-    label={spec.label}
+    label={lbl}
     accent={spec.accent}
     onchange={(on) => synth.setParamNow(id, on ? 127 : 0)}
   />
@@ -29,13 +32,13 @@
   <WaveSelector
     value={spec.fromByte(value)}
     options={spec.options ?? []}
-    label={spec.label}
+    label={lbl}
     onchange={(i) => synth.setParamNow(id, i)}
   />
 {:else if variant === 'slider'}
   <Slider
     {value}
-    label={spec.label}
+    label={lbl}
     {readout}
     accent={spec.accent}
     oninput={(b) => synth.setParam(id, b)}
@@ -44,7 +47,7 @@
   <Knob
     {value}
     {size}
-    label={spec.label}
+    label={lbl}
     {readout}
     accent={spec.accent}
     oninput={(b) => synth.setParam(id, b)}

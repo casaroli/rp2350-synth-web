@@ -53,7 +53,7 @@ export interface Lfo {
 }
 
 export interface Delay {
-  time: number; // 0..0.3 s
+  time: number; // 0..2 s
   feedback: number; // 0..1
   mix: number; // 0..1
   enabled: boolean;

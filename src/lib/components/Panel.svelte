@@ -50,8 +50,8 @@
               <div class="osc-line">
                 <span class="osc-tag">{o.n}</span>
                 <Param id={o.wave} />
-                <Param id={o.oct} />
-                <Param id={o.det} />
+                <Param id={o.oct} size={50} />
+                <Param id={o.det} size={50} />
                 <Param id={o.vib} />
               </div>
             {/each}
@@ -61,13 +61,11 @@
         <!-- 3 · MIXER (osc volumes + noise) -->
         <div class="col col-narrow">
           <Module title="Mixer" accent="audio" column>
-            <div class="row">
-              <Param id="osc1Level" />
-              <Param id="osc2Level" />
-              <Param id="osc3Level" />
-            </div>
-            <div class="row center">
-              <Param id="noise" />
+            <div class="mixer-stack">
+              <Param id="osc1Level" size={50} label="Osc 1" />
+              <Param id="osc2Level" size={50} label="Osc 2" />
+              <Param id="osc3Level" size={50} label="Osc 3" />
+              <Param id="noise" size={50} label="Noise" />
             </div>
           </Module>
         </div>
@@ -101,17 +99,25 @@
 
         <!-- 6 · EFFECTS -->
         <div class="col">
-          <Module title="Delay" accent="audio">
-            <Param id="delayEnabled" />
-            <Param id="delayTime" />
-            <Param id="delayFeedback" />
-            <Param id="delayMix" />
+          <Module title="Delay" accent="audio" column>
+            <div class="row">
+              <Param id="delayEnabled" />
+              <Param id="delayTime" />
+            </div>
+            <div class="row">
+              <Param id="delayFeedback" />
+              <Param id="delayMix" />
+            </div>
           </Module>
-          <Module title="Reverb" accent="audio">
-            <Param id="reverbEnabled" />
-            <Param id="reverbSize" />
-            <Param id="reverbDamping" />
-            <Param id="reverbMix" />
+          <Module title="Reverb" accent="audio" column>
+            <div class="row">
+              <Param id="reverbEnabled" />
+              <Param id="reverbSize" />
+            </div>
+            <div class="row">
+              <Param id="reverbDamping" />
+              <Param id="reverbMix" />
+            </div>
           </Module>
         </div>
       </div>
@@ -199,7 +205,14 @@
   .col > :global(.module) { flex: 1; }
 
   .row { display: flex; gap: 14px 16px; align-items: flex-start; flex-wrap: wrap; }
-  .row.center { justify-content: center; }
+
+  /* compact vertical mixer (osc volumes stacked like the Minimoog) */
+  .mixer-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
 
   /* one oscillator line */
   .osc-line {
