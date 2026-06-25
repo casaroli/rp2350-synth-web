@@ -59,8 +59,8 @@
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 var(--panel-hi);
   }
   .cell {
-    width: 26px;
-    height: 22px;
+    width: 22px;
+    height: 20px;
     border: none;
     border-radius: 4px;
     background: transparent;

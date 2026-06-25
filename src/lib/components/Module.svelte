@@ -7,8 +7,10 @@
     accent?: Accent;
     children: Snippet;
     header?: Snippet;
+    /** stack controls vertically instead of wrapping horizontally */
+    column?: boolean;
   }
-  let { title, accent = 'audio', children, header }: Props = $props();
+  let { title, accent = 'audio', children, header, column = false }: Props = $props();
 </script>
 
 <section class={`module accent-${accent}`}>
@@ -17,7 +19,7 @@
     <h2 class="engraved">{title}</h2>
     {#if header}<div class="hdr-extra">{@render header()}</div>{/if}
   </div>
-  <div class="body">
+  <div class="body" class:column>
     {@render children()}
   </div>
 </section>
@@ -33,6 +35,8 @@
       inset 0 1px 0 var(--panel-hi),
       inset 0 0 0 1px var(--module-frame),
       0 2px 6px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
   }
   .accent-audio { --mac: var(--accent-audio); }
   .accent-mod { --mac: var(--accent-mod); }
@@ -61,5 +65,12 @@
     flex-wrap: wrap;
     gap: 14px 16px;
     align-items: flex-start;
+    flex: 1;
+  }
+  .body.column {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
   }
 </style>

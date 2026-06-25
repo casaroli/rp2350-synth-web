@@ -11,7 +11,7 @@
     variant?: 'knob' | 'slider';
     size?: number;
   }
-  let { id, variant = 'knob', size = 60 }: Props = $props();
+  let { id, variant = 'knob', size = 54 }: Props = $props();
 
   let spec = $derived(SPEC_BY_ID[id]);
   let value = $derived(synth.params[id] ?? 0);

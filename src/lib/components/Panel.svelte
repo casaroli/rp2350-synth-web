@@ -5,10 +5,10 @@
   import PresetMenu from './PresetMenu.svelte';
   import type { ParamId } from '../midi/ccmap';
 
-  const oscs: { title: string; level: ParamId; oct: ParamId; det: ParamId; wave: ParamId; vib: ParamId }[] = [
-    { title: 'Oscillator 1', level: 'osc1Level', oct: 'osc1Octave', det: 'osc1Detune', wave: 'osc1Wave', vib: 'osc1Vib' },
-    { title: 'Oscillator 2', level: 'osc2Level', oct: 'osc2Octave', det: 'osc2Detune', wave: 'osc2Wave', vib: 'osc2Vib' },
-    { title: 'Oscillator 3', level: 'osc3Level', oct: 'osc3Octave', det: 'osc3Detune', wave: 'osc3Wave', vib: 'osc3Vib' },
+  const oscs: { n: number; oct: ParamId; det: ParamId; wave: ParamId; vib: ParamId }[] = [
+    { n: 1, oct: 'osc1Octave', det: 'osc1Detune', wave: 'osc1Wave', vib: 'osc1Vib' },
+    { n: 2, oct: 'osc2Octave', det: 'osc2Detune', wave: 'osc2Wave', vib: 'osc2Vib' },
+    { n: 3, oct: 'osc3Octave', det: 'osc3Detune', wave: 'osc3Wave', vib: 'osc3Vib' },
   ];
 
   let dim = $derived(!synth.presets.length);
@@ -20,75 +20,100 @@
   <div class="faceplate" class:dim>
     <div class="topbar">
       <PresetMenu />
-      <div class="sig engraved">picoDSP&nbsp;·&nbsp;rp2350 synthesizer</div>
+      <div class="sig engraved">picoDSP&nbsp;·&nbsp;minimoog edition</div>
     </div>
 
-    <div class="rows">
-      <!-- OSCILLATOR BANK -->
-      <div class="rack">
-        {#each oscs as o}
-          <Module title={o.title} accent="audio">
-            <Param id={o.wave} />
-            <Param id={o.level} />
-            <Param id={o.oct} />
-            <Param id={o.det} />
-            <Param id={o.vib} />
+    <div class="console-scroll">
+      <div class="console">
+        <!-- 1 · CONTROLLERS & MODULATION -->
+        <div class="col col-narrow">
+          <Module title="Controllers" accent="perf" column>
+            <Param id="portamento" />
           </Module>
-        {/each}
-      </div>
+          <Module title="Modulation · LFO" accent="mod" column>
+            <div class="row">
+              <Param id="lfoEnabled" />
+              <Param id="lfoWave" />
+            </div>
+            <div class="row">
+              <Param id="lfoFreq" />
+              <Param id="lfoVibAmt" />
+              <Param id="lfoFiltAmt" />
+            </div>
+          </Module>
+        </div>
 
-      <div class="rack">
-        <!-- MIXER -->
-        <Module title="Mixer" accent="audio">
-          <Param id="noise" />
-          <Param id="portamento" />
-        </Module>
+        <!-- 2 · OSCILLATOR BANK (three lines) -->
+        <div class="col">
+          <Module title="Oscillator Bank" accent="audio" column>
+            {#each oscs as o}
+              <div class="osc-line">
+                <span class="osc-tag">{o.n}</span>
+                <Param id={o.wave} />
+                <Param id={o.oct} />
+                <Param id={o.det} />
+                <Param id={o.vib} />
+              </div>
+            {/each}
+          </Module>
+        </div>
 
-        <!-- MODIFIERS / FILTER -->
-        <Module title="Modifiers · Ladder Filter" accent="audio">
-          <Param id="filtCutoff" size={72} />
-          <Param id="filtReso" size={72} />
-          <Param id="filtEnvAmt" />
-          <Param id="filtAttack" variant="slider" />
-          <Param id="filtDecay" variant="slider" />
-          <Param id="filtSustain" variant="slider" />
-          <Param id="filtRelease" variant="slider" />
-        </Module>
+        <!-- 3 · MIXER (osc volumes + noise) -->
+        <div class="col col-narrow">
+          <Module title="Mixer" accent="audio" column>
+            <div class="row">
+              <Param id="osc1Level" />
+              <Param id="osc2Level" />
+              <Param id="osc3Level" />
+            </div>
+            <div class="row center">
+              <Param id="noise" />
+            </div>
+          </Module>
+        </div>
 
-        <!-- LOUDNESS CONTOUR -->
-        <Module title="Loudness Contour" accent="perf">
-          <Param id="ampAttack" variant="slider" />
-          <Param id="ampDecay" variant="slider" />
-          <Param id="ampSustain" variant="slider" />
-          <Param id="ampRelease" variant="slider" />
-        </Module>
-      </div>
+        <!-- 4 · FILTER (modifiers + contour) -->
+        <div class="col">
+          <Module title="Modifiers · Ladder Filter" accent="audio" column>
+            <div class="row">
+              <Param id="filtCutoff" size={64} />
+              <Param id="filtReso" size={64} />
+              <Param id="filtEnvAmt" />
+            </div>
+            <div class="row">
+              <Param id="filtAttack" variant="slider" />
+              <Param id="filtDecay" variant="slider" />
+              <Param id="filtSustain" variant="slider" />
+              <Param id="filtRelease" variant="slider" />
+            </div>
+          </Module>
+        </div>
 
-      <div class="rack">
-        <!-- MODULATION / LFO -->
-        <Module title="Modulation · LFO" accent="mod">
-          <Param id="lfoEnabled" />
-          <Param id="lfoWave" />
-          <Param id="lfoFreq" />
-          <Param id="lfoVibAmt" />
-          <Param id="lfoFiltAmt" />
-        </Module>
+        <!-- 5 · AMPLIFIER (loudness contour) -->
+        <div class="col col-narrow">
+          <Module title="Amplifier · Contour" accent="perf">
+            <Param id="ampAttack" variant="slider" />
+            <Param id="ampDecay" variant="slider" />
+            <Param id="ampSustain" variant="slider" />
+            <Param id="ampRelease" variant="slider" />
+          </Module>
+        </div>
 
-        <!-- DELAY -->
-        <Module title="Delay" accent="audio">
-          <Param id="delayEnabled" />
-          <Param id="delayTime" />
-          <Param id="delayFeedback" />
-          <Param id="delayMix" />
-        </Module>
-
-        <!-- REVERB -->
-        <Module title="Reverb" accent="audio">
-          <Param id="reverbEnabled" />
-          <Param id="reverbSize" />
-          <Param id="reverbDamping" />
-          <Param id="reverbMix" />
-        </Module>
+        <!-- 6 · EFFECTS -->
+        <div class="col">
+          <Module title="Delay" accent="audio">
+            <Param id="delayEnabled" />
+            <Param id="delayTime" />
+            <Param id="delayFeedback" />
+            <Param id="delayMix" />
+          </Module>
+          <Module title="Reverb" accent="audio">
+            <Param id="reverbEnabled" />
+            <Param id="reverbSize" />
+            <Param id="reverbDamping" />
+            <Param id="reverbMix" />
+          </Module>
+        </div>
       </div>
     </div>
 
@@ -107,7 +132,8 @@
     display: flex;
     align-items: stretch;
     margin: 22px auto;
-    max-width: 1320px;
+    width: fit-content;
+    max-width: calc(100vw - 20px);
     border-radius: 14px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   }
@@ -130,6 +156,7 @@
   .faceplate {
     position: relative;
     flex: 1;
+    min-width: 0;
     padding: 18px 22px 26px;
     background:
       repeating-linear-gradient(90deg,
@@ -137,7 +164,7 @@
       linear-gradient(150deg, var(--panel-1), var(--panel-3));
     background-blend-mode: overlay;
   }
-  .faceplate.dim .rows { filter: grayscale(0.35) brightness(0.96); pointer-events: none; opacity: 0.85; }
+  .faceplate.dim .console { filter: grayscale(0.35) brightness(0.96); pointer-events: none; opacity: 0.85; }
 
   .topbar {
     display: flex;
@@ -152,14 +179,51 @@
     letter-spacing: 0.2em;
   }
 
-  .rows { display: flex; flex-direction: column; gap: 16px; }
-  .rack {
+  /* horizontal signal-flow console — wraps to keep order on narrow screens */
+  .console-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .console {
     display: flex;
-    gap: 16px;
     flex-wrap: wrap;
+    gap: 14px;
     align-items: stretch;
   }
-  .rack > :global(.module) { flex: 1 1 auto; }
+  /* vertical engraved divider between columns, Minimoog-style */
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: none;
+  }
+  .col + .col { border-left: 1px solid var(--module-line); padding-left: 14px; margin-left: -2px; }
+  .col-narrow :global(.module) { min-width: 0; }
+  .col > :global(.module) { flex: 1; }
+
+  .row { display: flex; gap: 14px 16px; align-items: flex-start; flex-wrap: wrap; }
+  .row.center { justify-content: center; }
+
+  /* one oscillator line */
+  .osc-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+  }
+  .osc-line + .osc-line { border-top: 1px dashed var(--module-line); }
+  .osc-tag {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent-audio);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4), 0 1px 2px rgba(0, 0, 0, 0.4);
+    flex: none;
+  }
 
   .veil {
     position: absolute;

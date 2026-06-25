@@ -52,6 +52,13 @@ const cutoff = {
   fromByte: (b: number) => 20 * Math.pow(1000, b / 127),
 };
 
+/** Quadratic delay time: device computes MAX * (byte/127)^2 (fine short-end resolution). */
+const delayTimeMax = 2.0;
+const delayTimeCurve = {
+  toByte: (s: number) => clampByte(Math.sqrt(s / delayTimeMax) * 127),
+  fromByte: (b: number) => delayTimeMax * Math.pow(b / 127, 2),
+};
+
 const bool = {
   toByte: (v: number) => (v >= 0.5 ? 127 : 0),
   fromByte: (b: number) => (b >= 64 ? 1 : 0),
@@ -67,10 +74,9 @@ function enumMap(count: number) {
 
 // ---- formatters -------------------------------------------------------------
 const pct = (b: number) => `${Math.round((b / 127) * 100)}%`;
-const secs = (min: number, max: number) => (b: number) => {
-  const s = min + (b / 127) * (max - min);
-  return s < 1 ? `${Math.round(s * 1000)} ms` : `${s.toFixed(2)} s`;
-};
+const fmtSecs = (s: number) => (s < 1 ? `${Math.round(s * 1000)} ms` : `${s.toFixed(2)} s`);
+const secs = (min: number, max: number) => (b: number) => fmtSecs(min + (b / 127) * (max - min));
+const secsOf = (fromByte: (b: number) => number) => (b: number) => fmtSecs(fromByte(b));
 const hz = (fromByte: (b: number) => number) => (b: number) => {
   const f = fromByte(b);
   return f >= 1000 ? `${(f / 1000).toFixed(2)} kHz` : `${Math.round(f)} Hz`;
@@ -163,7 +169,7 @@ export const SPECS = [
 
   // DELAY (audio)
   toggle('delayEnabled', 117, 'Delay', 'delay', 'audio', (p) => (p.delay.enabled ? 1 : 0)),
-  cont('delayTime', 105, 'Time', 'delay', 'audio', lin(0, 0.3), (p) => p.delay.time, secs(0, 0.3)),
+  cont('delayTime', 105, 'Time', 'delay', 'audio', delayTimeCurve, (p) => p.delay.time, secsOf(delayTimeCurve.fromByte)),
   cont('delayFeedback', 106, 'Feedback', 'delay', 'audio', norm, (p) => p.delay.feedback, pct),
   cont('delayMix', 107, 'Mix', 'delay', 'audio', norm, (p) => p.delay.mix, pct),
 

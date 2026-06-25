@@ -9,7 +9,7 @@
     height?: number;
     oninput: (byte: number) => void;
   }
-  let { value, label, readout, accent = 'audio', height = 120, oninput }: Props = $props();
+  let { value, label, readout, accent = 'audio', height = 104, oninput }: Props = $props();
 
   let track: HTMLDivElement;
   let dragging = $state(false);
