@@ -25,13 +25,10 @@
 
     <div class="console-scroll">
       <div class="console">
-        <!-- 1 · CONTROLLERS & MODULATION -->
+        <!-- 1 · MODULATION -->
         <div class="col col-narrow">
-          <Module title="Controllers" accent="perf" column>
-            <Param id="portamento" />
-          </Module>
           <Module title="Modulation · LFO" accent="mod" column>
-            <div class="row">
+            <div class="row lfo-head">
               <Param id="lfoEnabled" />
               <Param id="lfoWave" />
             </div>
@@ -43,7 +40,7 @@
           </Module>
         </div>
 
-        <!-- 2 · OSCILLATOR BANK (three lines) -->
+        <!-- 2 · OSCILLATOR BANK (three lines) over CONTROLLERS -->
         <div class="col">
           <Module title="Oscillator Bank" accent="audio" column>
             {#each oscs as o}
@@ -56,21 +53,22 @@
               </div>
             {/each}
           </Module>
+          <Module title="Controllers" accent="perf" column>
+            <Param id="portamento" />
+          </Module>
         </div>
 
         <!-- 3 · MIXER (osc volumes + noise) -->
         <div class="col col-narrow">
           <Module title="Mixer" accent="audio" column>
-            <div class="mixer-stack">
-              <Param id="osc1Level" size={50} label="Osc 1" />
-              <Param id="osc2Level" size={50} label="Osc 2" />
-              <Param id="osc3Level" size={50} label="Osc 3" />
-              <Param id="noise" size={50} label="Noise" />
-            </div>
+            <div class="mix-line"><Param id="osc1Level" size={50} label="Osc 1" /></div>
+            <div class="mix-line"><Param id="osc2Level" size={50} label="Osc 2" /></div>
+            <div class="mix-line"><Param id="osc3Level" size={50} label="Osc 3" /></div>
+            <div class="mix-line noise"><Param id="noise" size={50} label="Noise" /></div>
           </Module>
         </div>
 
-        <!-- 4 · FILTER (modifiers + contour) -->
+        <!-- 4 · FILTER (modifiers + contour) over AMPLIFIER (loudness contour) -->
         <div class="col">
           <Module title="Modifiers · Ladder Filter" accent="audio" column>
             <div class="row">
@@ -85,36 +83,30 @@
               <Param id="filtRelease" variant="slider" />
             </div>
           </Module>
-        </div>
-
-        <!-- 5 · AMPLIFIER (loudness contour) -->
-        <div class="col col-narrow">
-          <Module title="Amplifier · Contour" accent="perf">
-            <Param id="ampAttack" variant="slider" />
-            <Param id="ampDecay" variant="slider" />
-            <Param id="ampSustain" variant="slider" />
-            <Param id="ampRelease" variant="slider" />
+          <Module title="Amplifier · Contour" accent="perf" column>
+            <div class="row">
+              <Param id="ampAttack" variant="slider" />
+              <Param id="ampDecay" variant="slider" />
+              <Param id="ampSustain" variant="slider" />
+              <Param id="ampRelease" variant="slider" />
+            </div>
           </Module>
         </div>
 
-        <!-- 6 · EFFECTS -->
+        <!-- 5 · EFFECTS -->
         <div class="col">
           <Module title="Delay" accent="audio" column>
-            <div class="row">
+            <div class="fx-grid">
               <Param id="delayEnabled" />
               <Param id="delayTime" />
-            </div>
-            <div class="row">
               <Param id="delayFeedback" />
               <Param id="delayMix" />
             </div>
           </Module>
           <Module title="Reverb" accent="audio" column>
-            <div class="row">
+            <div class="fx-grid">
               <Param id="reverbEnabled" />
               <Param id="reverbSize" />
-            </div>
-            <div class="row">
               <Param id="reverbDamping" />
               <Param id="reverbMix" />
             </div>
@@ -188,6 +180,8 @@
   /* horizontal signal-flow console — wraps to keep order on narrow screens */
   .console-scroll { overflow-x: auto; padding-bottom: 6px; }
   .console {
+    /* shared row height keeps each mixer level aligned with its oscillator line */
+    --osc-row-h: 96px;
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
@@ -205,17 +199,41 @@
   .col > :global(.module) { flex: 1; }
 
   .row { display: flex; gap: 14px 16px; align-items: flex-start; flex-wrap: wrap; }
+  /* line the LFO wave selector up with the bypass switch beside it,
+     and spread the pair across the remaining width of the module */
+  .lfo-head { align-items: center; justify-content: space-evenly; }
 
-  /* compact vertical mixer (osc volumes stacked like the Minimoog) */
-  .mixer-stack {
-    display: flex;
-    flex-direction: column;
+  /* delay & reverb: even 2x2 grid so switches and knobs line up in rows/cols */
+  .fx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 16px;
     align-items: center;
-    gap: 8px;
+    justify-items: center;
+  }
+
+  /* one mixer level — same row rhythm as an oscillator line so they align */
+  .mix-line {
+    box-sizing: border-box;
+    height: var(--osc-row-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 0;
+  }
+  .mix-line + .mix-line { border-top: 1px dashed var(--module-line); }
+  /* noise sits below the three osc levels, set off by a firmer divider,
+     and floats centered in whatever space the column has left over */
+  .mix-line.noise {
+    border-top: 1px solid var(--module-line);
+    height: auto;
+    flex: 1;
   }
 
   /* one oscillator line */
   .osc-line {
+    box-sizing: border-box;
+    height: var(--osc-row-h);
     display: flex;
     align-items: center;
     gap: 10px;
