@@ -15,12 +15,19 @@
   </div>
 
   <div class="conn">
+    {#if synth.local}
+      <span class="chip">● Local engine</span>
+    {/if}
     {#if synth.conn === 'unsupported'}
-      <span class="warn">Web MIDI unavailable — use Chrome, Edge or Opera</span>
+      <span class="warn">Web MIDI unavailable — use Chrome, Edge or Opera (or try locally)</span>
+      <button class="btn" onclick={() => synth.startLocal()}>Try locally</button>
     {:else if !connected}
       <button class="btn primary" onclick={() => synth.connect()} disabled={synth.conn === 'requesting'}>
         {synth.conn === 'requesting' ? 'Connecting…' : 'Connect MIDI'}
       </button>
+      {#if !synth.local}
+        <button class="btn" onclick={() => synth.startLocal()}>Try locally</button>
+      {/if}
     {:else}
       <label class="sel">
         <span>In</span>
@@ -97,6 +104,16 @@
   .btn:active { transform: translateY(1px); }
   .btn.primary { color: #fff; background: linear-gradient(var(--accent-mod), color-mix(in srgb, var(--accent-mod) 60%, #000)); }
   .btn:disabled { opacity: 0.5; cursor: default; }
+
+  .chip {
+    font-family: var(--font-display);
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    color: #fff;
+    background: linear-gradient(var(--accent-audio), color-mix(in srgb, var(--accent-audio) 60%, #000));
+    border-radius: 20px;
+    padding: 4px 11px;
+  }
 
   .status { display: flex; align-items: center; gap: 7px; }
   .msg { font-size: 11px; color: var(--ink-soft); max-width: 280px; }

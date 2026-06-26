@@ -117,7 +117,14 @@
 
     {#if dim}
       <div class="veil">
-        <p>Connect the synth and load its preset bank to begin.</p>
+        <div class="veil-card">
+          <p>Connect the synth and load its preset bank to begin.</p>
+          <div class="veil-or"><span>or</span></div>
+          <button class="try-local" onclick={() => synth.startLocal()}>
+            Try it locally instead
+          </button>
+          <small>Runs the synth's DSP in your browser — no hardware needed.</small>
+        </div>
       </div>
     {/if}
   </div>
@@ -269,13 +276,53 @@
     background: color-mix(in srgb, var(--readout-bg) 35%, transparent);
     backdrop-filter: blur(1px);
   }
-  .veil p {
+  .veil-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel-1);
+    padding: 22px 28px;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    text-align: center;
+  }
+  .veil-card p {
+    margin: 0;
     font-family: var(--font-display);
     letter-spacing: 0.12em;
     color: var(--ink);
-    background: var(--panel-1);
-    padding: 14px 22px;
-    border-radius: 8px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
   }
+  .veil-card small { color: var(--ink-soft); font-size: 11px; letter-spacing: 0.04em; }
+  .veil-or {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    color: var(--ink-soft);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .veil-or::before,
+  .veil-or::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--module-line);
+  }
+  .veil-or span { padding: 0 10px; }
+  .try-local {
+    font-family: var(--font-display);
+    letter-spacing: 0.1em;
+    font-size: 13px;
+    color: #fff;
+    background: linear-gradient(var(--accent-audio), color-mix(in srgb, var(--accent-audio) 60%, #000));
+    border: 1px solid color-mix(in srgb, var(--accent-audio) 60%, #000);
+    border-radius: 7px;
+    padding: 10px 18px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 8px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+  }
+  .try-local:hover { filter: brightness(1.06); }
+  .try-local:active { transform: translateY(1px); }
 </style>

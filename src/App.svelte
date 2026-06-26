@@ -1,13 +1,15 @@
 <script lang="ts">
   import ConnectBar from './lib/components/ConnectBar.svelte';
   import Panel from './lib/components/Panel.svelte';
+  import Keyboard from './lib/components/Keyboard.svelte';
 </script>
 
 <main>
   <ConnectBar />
   <Panel />
+  <Keyboard />
   <footer>
-    <span>Front-end-only WebMIDI editor · SysEx bank dump + Program Change + CC · no preset writes</span>
+    <span>WebMIDI control surface · SysEx bank dump + Program Change + CC · or run the DSP locally in your browser</span>
   </footer>
 </main>
 
