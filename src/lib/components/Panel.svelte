@@ -20,7 +20,7 @@
   <div class="faceplate" class:dim>
     <div class="topbar">
       <PresetMenu />
-      <div class="sig engraved">picoDSP&nbsp;·&nbsp;minimoog edition</div>
+      <div class="sig engraved">picoDSP</div>
     </div>
 
     <div class="console-scroll">

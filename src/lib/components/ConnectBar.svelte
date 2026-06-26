@@ -1,8 +1,10 @@
 <script lang="ts">
   import { synth } from '../state/synth.svelte';
   import Lamp from './Lamp.svelte';
+  import InfoModal from './InfoModal.svelte';
 
   let connected = $derived(synth.conn === 'connected');
+  let showInfo = $state(false);
 </script>
 
 <div class="bar">
@@ -10,7 +12,7 @@
     <span class="logo">◉</span>
     <div class="names">
       <strong>PicoDSP</strong>
-      <small>Moog Control Surface</small>
+      <small>Control Surface</small>
     </div>
   </div>
 
@@ -54,7 +56,10 @@
   <button class="theme" onclick={() => synth.toggleTheme()} title="Toggle theme">
     {synth.theme === 'skeuo' ? 'Skeuomorphic' : 'Neumorphic'}
   </button>
+  <button class="info" onclick={() => (showInfo = true)} title="About" aria-label="About">i</button>
 </div>
+
+<InfoModal open={showInfo} onclose={() => (showInfo = false)} />
 
 <style>
   .bar {
@@ -131,4 +136,21 @@
     padding: 6px 14px;
     box-shadow: inset 0 1px 0 var(--panel-hi), 0 2px 3px rgba(0, 0, 0, 0.3);
   }
+
+  .info {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink);
+    background: linear-gradient(var(--panel-1), var(--panel-3));
+    border: 1px solid var(--module-line);
+    border-radius: 50%;
+    box-shadow: inset 0 1px 0 var(--panel-hi), 0 2px 3px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+  }
+  .info:hover { filter: brightness(1.08); }
+  .info:active { transform: translateY(1px); }
 </style>
