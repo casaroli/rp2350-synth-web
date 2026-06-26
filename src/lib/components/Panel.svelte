@@ -32,7 +32,7 @@
               <Param id="lfoEnabled" />
               <Param id="lfoWave" />
             </div>
-            <div class="row">
+            <div class="row even">
               <Param id="lfoFreq" />
               <Param id="lfoVibAmt" />
               <Param id="lfoFiltAmt" />
