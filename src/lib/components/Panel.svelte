@@ -213,13 +213,15 @@
      and spread the pair across the remaining width of the module */
   .lfo-head { align-items: center; justify-content: space-evenly; }
 
-  /* delay & reverb: even 2x2 grid so switches and knobs line up in rows/cols */
+  /* delay & reverb: even 2x2 grid, spread to the module edges so the two
+     columns/rows stay balanced like the envelope rows */
   .fx-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px 16px;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    width: 100%;
+    gap: 16px;
     align-items: center;
-    justify-items: center;
   }
 
   /* one mixer level — same row rhythm as an oscillator line so they align */
