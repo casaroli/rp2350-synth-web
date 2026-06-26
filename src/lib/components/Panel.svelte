@@ -71,12 +71,12 @@
         <!-- 4 · FILTER (modifiers + contour) over AMPLIFIER (loudness contour) -->
         <div class="col">
           <Module title="Modifiers · Ladder Filter" accent="audio" column>
-            <div class="row">
+            <div class="row even">
               <Param id="filtCutoff" size={64} />
               <Param id="filtReso" size={64} />
-              <Param id="filtEnvAmt" />
+              <Param id="filtEnvAmt" size={64} />
             </div>
-            <div class="row">
+            <div class="row even">
               <Param id="filtAttack" variant="slider" />
               <Param id="filtDecay" variant="slider" />
               <Param id="filtSustain" variant="slider" />
@@ -84,7 +84,7 @@
             </div>
           </Module>
           <Module title="Amplifier · Contour" accent="perf" column>
-            <div class="row">
+            <div class="row even">
               <Param id="ampAttack" variant="slider" />
               <Param id="ampDecay" variant="slider" />
               <Param id="ampSustain" variant="slider" />
@@ -199,6 +199,9 @@
   .col > :global(.module) { flex: 1; }
 
   .row { display: flex; gap: 14px 16px; align-items: flex-start; flex-wrap: wrap; }
+  /* spread a row's controls evenly across the full module width so the filter
+     knobs and the filter/amp envelope sliders stay balanced and aligned */
+  .row.even { justify-content: space-between; flex-wrap: nowrap; }
   /* line the LFO wave selector up with the bypass switch beside it,
      and spread the pair across the remaining width of the module */
   .lfo-head { align-items: center; justify-content: space-evenly; }
