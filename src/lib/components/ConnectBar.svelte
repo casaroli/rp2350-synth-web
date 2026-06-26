@@ -1,8 +1,10 @@
 <script lang="ts">
   import { synth } from '../state/synth.svelte';
   import Lamp from './Lamp.svelte';
+  import InfoModal from './InfoModal.svelte';
 
   let connected = $derived(synth.conn === 'connected');
+  let showInfo = $state(false);
 </script>
 
 <div class="bar">
@@ -10,17 +12,24 @@
     <span class="logo">◉</span>
     <div class="names">
       <strong>PicoDSP</strong>
-      <small>Moog Control Surface</small>
+      <small>Control Surface</small>
     </div>
   </div>
 
   <div class="conn">
+    {#if synth.local}
+      <span class="chip">● Local engine</span>
+    {/if}
     {#if synth.conn === 'unsupported'}
-      <span class="warn">Web MIDI unavailable — use Chrome, Edge or Opera</span>
+      <span class="warn">Web MIDI unavailable — use Chrome, Edge or Opera (or try locally)</span>
+      <button class="btn" onclick={() => synth.startLocal()}>Try locally</button>
     {:else if !connected}
       <button class="btn primary" onclick={() => synth.connect()} disabled={synth.conn === 'requesting'}>
         {synth.conn === 'requesting' ? 'Connecting…' : 'Connect MIDI'}
       </button>
+      {#if !synth.local}
+        <button class="btn" onclick={() => synth.startLocal()}>Try locally</button>
+      {/if}
     {:else}
       <label class="sel">
         <span>In</span>
@@ -47,7 +56,10 @@
   <button class="theme" onclick={() => synth.toggleTheme()} title="Toggle theme">
     {synth.theme === 'skeuo' ? 'Skeuomorphic' : 'Neumorphic'}
   </button>
+  <button class="info" onclick={() => (showInfo = true)} title="About" aria-label="About">i</button>
 </div>
+
+<InfoModal open={showInfo} onclose={() => (showInfo = false)} />
 
 <style>
   .bar {
@@ -98,6 +110,16 @@
   .btn.primary { color: #fff; background: linear-gradient(var(--accent-mod), color-mix(in srgb, var(--accent-mod) 60%, #000)); }
   .btn:disabled { opacity: 0.5; cursor: default; }
 
+  .chip {
+    font-family: var(--font-display);
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    color: #fff;
+    background: linear-gradient(var(--accent-audio), color-mix(in srgb, var(--accent-audio) 60%, #000));
+    border-radius: 20px;
+    padding: 4px 11px;
+  }
+
   .status { display: flex; align-items: center; gap: 7px; }
   .msg { font-size: 11px; color: var(--ink-soft); max-width: 280px; }
   .warn { color: var(--accent-mod); font-size: 12px; }
@@ -114,4 +136,21 @@
     padding: 6px 14px;
     box-shadow: inset 0 1px 0 var(--panel-hi), 0 2px 3px rgba(0, 0, 0, 0.3);
   }
+
+  .info {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink);
+    background: linear-gradient(var(--panel-1), var(--panel-3));
+    border: 1px solid var(--module-line);
+    border-radius: 50%;
+    box-shadow: inset 0 1px 0 var(--panel-hi), 0 2px 3px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+  }
+  .info:hover { filter: brightness(1.08); }
+  .info:active { transform: translateY(1px); }
 </style>

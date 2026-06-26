@@ -7,6 +7,8 @@
 import type { MidiEngine } from './webmidi';
 import { buildDumpRequest } from './sysex';
 
+const STATUS_NOTE_OFF = 0x80; // channel 1
+const STATUS_NOTE_ON = 0x90; // channel 1
 const STATUS_CC = 0xb0; // channel 1
 const STATUS_PC = 0xc0; // channel 1
 
@@ -25,6 +27,15 @@ export class MidiSender {
 
   programChange(index: number): void {
     this.engine.send([STATUS_PC | this.channel, index & 0x7f]);
+  }
+
+  /** Play a note on the device (used by the on-screen keyboard in hardware mode). */
+  noteOn(note: number, velocity = 100): void {
+    this.engine.send([STATUS_NOTE_ON | this.channel, note & 0x7f, velocity & 0x7f]);
+  }
+
+  noteOff(note: number): void {
+    this.engine.send([STATUS_NOTE_OFF | this.channel, note & 0x7f, 0]);
   }
 
   /** Queue a CC; flushed at most once per frame per CC number. */

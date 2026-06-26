@@ -9,12 +9,15 @@ export interface PortInfo {
 }
 
 export type SysexListener = (data: Uint8Array) => void;
+/** A channel-voice message (note on/off, CC, pitch bend, …). */
+export type ChannelListener = (data: Uint8Array) => void;
 
 export class MidiEngine {
   private access: MIDIAccess | null = null;
   input: MIDIInput | null = null;
   output: MIDIOutput | null = null;
   private listeners = new Set<SysexListener>();
+  private channelListeners = new Set<ChannelListener>();
   /** Called whenever the port list or connection changes. */
   onStateChange: (() => void) | null = null;
 
@@ -55,9 +58,14 @@ export class MidiEngine {
       this.input.onmidimessage = (e: MIDIMessageEvent) => {
         const data = e.data;
         if (!data) return;
-        // Only forward complete SysEx frames to listeners.
-        if (data[0] === 0xf0) {
+        const status = data[0];
+        if (status === 0xf0) {
+          // Complete SysEx frame (bank dumps).
           for (const l of this.listeners) l(new Uint8Array(data));
+        } else if (status >= 0x80 && status < 0xf0) {
+          // Channel-voice message: note on/off, CC, pitch bend, … Used to drive
+          // the local engine from an external controller.
+          for (const l of this.channelListeners) l(new Uint8Array(data));
         }
       };
     }
@@ -77,5 +85,10 @@ export class MidiEngine {
   onSysex(listener: SysexListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  onChannelMessage(listener: ChannelListener): () => void {
+    this.channelListeners.add(listener);
+    return () => this.channelListeners.delete(listener);
   }
 }
